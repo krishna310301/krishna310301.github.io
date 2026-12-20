@@ -74,7 +74,7 @@ img {
   width: 150px;
   height: 150px;
   object-fit: cover;
-  object-position: center 42%;
+  object-position: center top;
   border-radius: 10px;
   border: 1px solid var(--line);
   box-shadow: 0 8px 18px rgba(22, 24, 28, 0.055);
