@@ -99,7 +99,10 @@
           It also changed how I think about systems. Once you&rsquo;ve handled a high-severity incident at 2 AM, reliability stops being an abstract requirement. I don&rsquo;t want to only react to failures; I want to build infrastructure so there are fewer of them&mdash;and so the next engineer on shift has the visibility, documentation, and recovery path they need.
         </p>
         <p>
-          During and after my MS in Computer Science at Indiana University Bloomington, I applied that same operations-first mindset to cloud infrastructure. My projects include an EKS reliability platform, a GitOps delivery platform, and a serverless uptime monitor. I build with observability, least-privilege access, recovery, cost awareness, and clear handoffs in mind&mdash;not as extras, but as part of the system from the beginning.
+          During and after my MS in Computer Science at Indiana University Bloomington, I applied that same operations-first mindset to cloud infrastructure. At Heartland Community Network, I now work on AWS-backed application development, including asynchronous content moderation, automated testing, and least-privilege access. My independent projects bring those same concerns to infrastructure: observability, recovery, cost awareness, and clear handoffs.
+        </p>
+        <p>
+          I&rsquo;m also exploring AI-assisted and agentic approaches to cloud operations. I started with a Bedrock incident triage workflow that turns alarms into useful first-response context. I want to take that further with agents that can investigate infrastructure using reliable signals, scoped access, and clear operator oversight.
         </p>
         <div id="pe-kubectl-terminal" class="pe-terminal" aria-label="kubectl describe output — interactive easter egg" hidden>
           <div class="pe-terminal-dots" aria-hidden="true">
@@ -124,18 +127,18 @@
             <div class="project-body">
               <p class="project-name">EKS Reliability Platform</p>
               <div class="project-tags">SRE &middot; EKS &middot; OBSERVABILITY</div>
-              <h3>Measuring reliability the way users experience it, then proving the measurement</h3>
-              <p>Built an AWS reliability platform that connects application health, Kubernetes deployments, scaling behaviour, alerts, and incident context in one operational workflow &mdash; then validated it against published evidence rather than screenshots.</p>
-              <p>Terraform provisions a 59-resource foundation across a tiered VPC, EKS, RDS PostgreSQL, ECR, Secrets Manager, and CloudWatch. Prometheus recording rules define availability and latency indicators, and every figure below is traceable to an artifact committed in the repository.</p>
+              <h3>Measuring reliability the way users experience it</h3>
+              <p>Built an AWS reliability platform that connects application health, Kubernetes deployments, scaling behaviour, alerts, and incident context in one operational workflow.</p>
+              <p>Terraform provisions the AWS foundation across a tiered VPC, EKS, RDS PostgreSQL, ECR, Secrets Manager, and CloudWatch. Prometheus recording rules define request-based availability and latency indicators, with alert rule tests in CI.</p>
               <ul class="project-outcomes">
                 <li>Availability SLIs scoped to user-facing routes, excluding health, metrics, and load-generation traffic, and counting only 5xx as failure so client validation errors are not recorded as downtime</li>
                 <li>Multi-window multi-burn-rate error-budget alerting against a 99.9% target &mdash; 14.4&times; fast burn paging, 6&times; slow burn ticketing &mdash; verified by 5 promtool test cases</li>
                 <li>Environment destroyed 54 minutes after apply, with closure confirmed across 14 checks and one tagging check recorded as inconclusive rather than passed</li>
               </ul>
-              <div class="project-metrics"><span>2 &rarr; 6 replicas</span><span>18,819 requests</span><span>0 failed requests</span></div>
+              <div class="project-metrics"><span>2 &rarr; 6 &rarr; 2 replicas</span><span>18,819 requests</span><span>0 failed requests</span></div>
               <div class="stack"><span>Amazon EKS</span><span>Terraform</span><span>Helm</span><span>Prometheus</span><span>CloudWatch</span><span>k6</span><span>RDS</span></div>
               <div class="project-links">
-                <a href="https://github.com/krishna310301/cloudops-sre-platform/tree/main/docs/evidence/aws-validation-2026-07-25" target="_blank" rel="noopener noreferrer">View validation evidence &rarr;</a>
+                <a href="https://github.com/krishna310301/cloudops-sre-platform/tree/main/docs/evidence/aws-validation-2026-07-25" target="_blank" rel="noopener noreferrer">View validation &rarr;</a>
                 <a href="https://github.com/krishna310301/cloudops-sre-platform" target="_blank" rel="noopener noreferrer">Source code &#8599;</a>
               </div>
             </div>
@@ -151,13 +154,13 @@
               <div class="project-tags">AWS VALIDATED &middot; GITOPS &middot; SUPPLY CHAIN</div>
               <h3>Auditable Kubernetes delivery where Git is the only way in</h3>
               <p>Built and validated an Amazon EKS delivery platform where Git controls application promotion, configuration, and rollback across dev, staging, prod, and observability namespaces.</p>
-              <p>Terraform composes the AWS foundation as 15 reusable modules under a $25 monthly budget guardrail. GitHub Actions authenticates through branch-scoped OIDC with no stored credentials, and Argo CD reconciles declared state into EKS.</p>
+              <p>Terraform provisions the AWS foundation with a $25 monthly budget guardrail. GitHub Actions authenticates through branch-scoped OIDC without stored AWS keys, and Argo CD reconciles declared state into EKS.</p>
               <ul class="project-outcomes">
                 <li>Four-gate promotion pipeline: rejects any tag that is not a verified 12-character commit SHA, confirms the commit exists in Git and the image exists in ECR, and lands every promotion as a reviewable pull request</li>
                 <li>Per-namespace RBAC and ResourceQuotas across all four namespaces, with NetworkPolicies on the three application namespaces</li>
                 <li>Drift self-healing and Git-revert rollback validated on a live cluster by injecting a readiness failure and recovering through Git alone</li>
               </ul>
-              <div class="project-metrics"><span>15 Terraform modules</span><span>4/4 apps healthy</span><span>Drift + rollback validated</span></div>
+              <div class="project-metrics"><span>4-gate promotion</span><span>4/4 apps healthy</span><span>Drift + rollback validated</span></div>
               <div class="stack"><span>Amazon EKS</span><span>Argo CD</span><span>Terraform</span><span>Helm</span><span>GitHub Actions</span><span>OIDC</span><span>Prometheus</span></div>
               <div class="project-links">
                 <a href="https://github.com/krishna310301/cloudops-gitops-platform/blob/main/docs/aws-validation-results.md" target="_blank" rel="noopener noreferrer">View validation &rarr;</a>
@@ -169,24 +172,49 @@
           <article class="project">
             <div class="project-preview">
               <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><em>krishna310301/cloudops-uptime-monitor</em><span class="frame-status live"><span class="sdot"></span>live</span></div>
-              <img src="assets/cloudops-uptime-monitor.jpg" alt="Serverless Uptime Monitor dashboard showing live endpoint status" />
+              <img src="assets/cloudops-uptime-monitor.jpg" alt="Recorded Serverless Uptime Monitor dashboard showing endpoint status" />
             </div>
             <div class="project-body">
               <p class="project-name">Serverless Uptime Monitor</p>
               <div class="project-tags">SERVERLESS &middot; LIVE &middot; SECURITY</div>
               <h3>Detecting outages quickly without creating alert noise</h3>
-              <p>A 53-resource serverless monitoring stack that checks endpoint availability, records status history, and alerts only when a monitored endpoint changes state. This one is deployed and running.</p>
-              <p>EventBridge schedules checks, Lambda performs validation, DynamoDB stores history under TTL retention with point-in-time recovery, SNS delivers notifications, and a CloudFront dashboard serves live state through Origin Access Control.</p>
+              <p>A serverless monitor that checks endpoint availability, records status history, and alerts when a monitored endpoint changes state. The read-only live dashboard shows the current results for operator-managed targets, which may be down or absent.</p>
+              <p>EventBridge schedules checks every five minutes, Lambda performs validation, DynamoDB stores history with TTL retention and point-in-time recovery, and SNS delivers notifications. CloudFront serves the dashboard from a private origin.</p>
               <ul class="project-outcomes">
-                <li>A dedicated latest-status access pattern so dashboard refreshes read 10 current rows instead of scanning 86,400 retained records, holding read cost flat as retention grows</li>
+                <li>A dedicated latest-status access pattern reads 10 current rows instead of scanning 86,400 retained records for a 10-URL, 30-day reference workload, keeping read cost flat as history grows for a fixed number of URLs</li>
                 <li>SSRF defence rejecting loopback, private, link-local, and EC2 instance-metadata addresses, revalidating targets after DNS resolution before following redirects</li>
-                <li>Stateful alerting across UP&rarr;DOWN, DOWN&rarr;DOWN, and DOWN&rarr;UP transitions, so sustained outages do not page repeatedly while recovery still notifies</li>
+                <li>A controlled outage drill recorded failure detection and SNS publication one second after the failure began, dashboard updates, duplicate-alert suppression, and recovery. Scheduled checks run every five minutes.</li>
               </ul>
-              <div class="project-metrics"><span>1s detection</span><span>53 AWS resources</span><span>Zero duplicate alerts</span></div>
+              <div class="project-metrics"><span>1s detection in drill</span><span>26s to dashboard DOWN</span><span>0 duplicate alerts</span></div>
               <div class="stack"><span>AWS Lambda</span><span>DynamoDB</span><span>API Gateway</span><span>EventBridge</span><span>CloudFront</span><span>KMS</span><span>X-Ray</span><span>Terraform</span></div>
               <div class="project-links">
+                <a href="https://github.com/krishna310301/cloudops-uptime-monitor/blob/main/docs/failure-drill.md" target="_blank" rel="noopener noreferrer">View outage drill &rarr;</a>
                 <a href="https://d3hlcf532b9plq.cloudfront.net" target="_blank" rel="noopener noreferrer">View live project &rarr;</a>
                 <a href="https://github.com/krishna310301/cloudops-uptime-monitor" target="_blank" rel="noopener noreferrer">Source code &#8599;</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project">
+            <div class="project-preview">
+              <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><em>krishna310301/aws-incident-triage-pipeline</em><span class="frame-status"><span class="sdot"></span>source</span></div>
+              <img src="assets/aws-incident-triage.png" alt="AWS incident notification email showing a CPU alarm and a Bedrock-assisted triage summary" />
+            </div>
+            <div class="project-body">
+              <p class="project-name">AWS Incident Triage Pipeline</p>
+              <div class="project-tags">AI-ASSISTED &middot; BEDROCK &middot; INCIDENT RESPONSE</div>
+              <h3>Giving the engineer on call a useful starting point</h3>
+              <p>Built an event-driven workflow that turns a CloudWatch alarm into a first-response brief with alarm context, likely causes, and suggested next steps for an operator.</p>
+              <p>SNS invokes a Python Lambda handler, which calculates severity from the alarm data and calls Amazon Bedrock for a triage summary. A separate SNS topic delivers the notification. Terraform manages the infrastructure.</p>
+              <ul class="project-outcomes">
+                <li>Rule-based severity mapping stays available independently of the model response</li>
+                <li>A deterministic fallback template handles unavailable or generic model output, with unit tests for severity mapping and response validation</li>
+                <li>Scoped Lambda permissions and CI checks with Bandit and Checkov help keep the workflow bounded and repeatable</li>
+              </ul>
+              <div class="stack"><span>Amazon Bedrock</span><span>AWS Lambda</span><span>CloudWatch</span><span>SNS</span><span>Python</span><span>Terraform</span></div>
+              <div class="project-links">
+                <a href="https://github.com/krishna310301/aws-incident-triage-pipeline/blob/main/docs/runbook.md" target="_blank" rel="noopener noreferrer">View runbook &rarr;</a>
+                <a href="https://github.com/krishna310301/aws-incident-triage-pipeline" target="_blank" rel="noopener noreferrer">Source code &#8599;</a>
               </div>
             </div>
           </article>
@@ -212,13 +240,12 @@
             <div class="timeline-date">Jul 2022 &ndash; Jul 2024</div>
             <div class="timeline-content">
               <h3>Tata Communications</h3>
-              <strong>Senior Engineer, Shift Lead</strong>
+              <strong>Senior Engineer, Network Operations Center</strong>
               <ul class="experience-list">
-                <li>Led 5-engineer shifts in a 24/7 on-call NOC, owning triage and resolution of 40+ daily priority incidents across 25&ndash;30 Tier-1 carrier clients on global ILL, DWDM, submarine cable, and 100G transport infrastructure.</li>
-                <li>Diagnosed BGP and MPLS routing failures, TCP/IP connectivity faults, DWDM impairments, and hardware failures across Juniper, Huawei, Ciena, and Alcatel platforms.</li>
-                <li>Drove high-severity incident response end to end, coordinating vendor TAC engagement, field dispatch, and customer-premises testing through to service restoration.</li>
-                <li>Prioritized concurrent P1 and P2 incidents in ServiceNow against 99.9% availability and 4-hour restoration commitments, maintaining direct customer communication throughout active outages.</li>
-                <li>Authored post-incident RCAs and structured shift handoffs that preserved troubleshooting context across rotations; earned a Certificate of Excellence for resolving an escalated incident into a documented customer win.</li>
+                <li>Owned P1 and P2 incident response in ServiceNow, troubleshooting BGP and MPLS, DNS, DWDM optical faults, and hardware failures while coordinating vendor TAC, field teams, and client testing through restoration.</li>
+                <li>Led five-engineer shifts in a 24/7 production NOC supporting 25+ Tier-1 carriers. The team managed a shared queue of 40+ incidents per shift and met 99.9% availability and four-hour restoration SLAs.</li>
+                <li>Executed production IP/MPLS and optical network maintenance under change management procedures, including pre-change and post-change checks and rollback.</li>
+                <li>Wrote runbooks and root cause analysis reports, standardized shift handoffs, and trained engineers joining the NOC rotation. Earned a Certificate of Excellence for resolving escalated customer cases.</li>
               </ul>
             </div>
           </li>
