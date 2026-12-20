@@ -183,9 +183,9 @@
               <ul class="project-outcomes">
                 <li>A dedicated latest-status access pattern reads 10 current rows instead of scanning 86,400 retained records for a 10-URL, 30-day reference workload, keeping read cost flat as history grows for a fixed number of URLs</li>
                 <li>SSRF defence rejecting loopback, private, link-local, and EC2 instance-metadata addresses, revalidating targets after DNS resolution before following redirects</li>
-                <li>A controlled outage drill recorded failure detection and SNS publication one second after the failure began, dashboard updates, duplicate-alert suppression, and recovery. Scheduled checks run every five minutes.</li>
+                <li>A controlled outage drill recorded SNS notification within one second of a failed check, dashboard updates, duplicate-alert suppression, and recovery. Scheduled checks run every five minutes.</li>
               </ul>
-              <div class="project-metrics"><span>1s detection in drill</span><span>26s to dashboard DOWN</span><span>0 duplicate alerts</span></div>
+              <div class="project-metrics"><span>Alert within 1s of failed check</span><span>26s to dashboard DOWN</span><span>0 duplicate alerts</span></div>
               <div class="stack"><span>AWS Lambda</span><span>DynamoDB</span><span>API Gateway</span><span>EventBridge</span><span>CloudFront</span><span>KMS</span><span>X-Ray</span><span>Terraform</span></div>
               <div class="project-links">
                 <a href="https://github.com/krishna310301/cloudops-uptime-monitor/blob/main/docs/failure-drill.md" target="_blank" rel="noopener noreferrer">View outage drill &rarr;</a>
@@ -208,7 +208,7 @@
               <p>SNS invokes a Python Lambda handler, which calculates severity from the alarm data and calls Amazon Bedrock for a triage summary. A separate SNS topic delivers the notification. Terraform manages the infrastructure.</p>
               <ul class="project-outcomes">
                 <li>Rule-based severity mapping stays available independently of the model response</li>
-                <li>A deterministic fallback template handles unavailable or generic model output, with unit tests for severity mapping and response validation</li>
+                <li>Generic model responses trigger a deterministic summary, with unit tests for severity mapping and response validation. Model invocation exceptions trigger a separate processing-failure notification for manual review.</li>
                 <li>Scoped Lambda permissions and CI checks with Bandit and Checkov help keep the workflow bounded and repeatable</li>
               </ul>
               <div class="stack"><span>Amazon Bedrock</span><span>AWS Lambda</span><span>CloudWatch</span><span>SNS</span><span>Python</span><span>Terraform</span></div>
